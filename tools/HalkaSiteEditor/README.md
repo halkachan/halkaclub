@@ -1,4 +1,4 @@
-# HALKA SITE EDITOR v1.11
+# HALKA SITE EDITOR v1.12
 
 halkaclub.com の中身を、HTMLを直接さわらずに書き換えるWindows専用アプリです。.NET 8 / WPF。
 
@@ -14,7 +14,7 @@ HTMLの構造は変えません。**値が入っている1か所だけ**を差�
 | うれしいこと | トップページのお知らせを**追加・並べ替え・削除**。日付／見出し／説明／受賞 | `index.html` |
 | ゲーム | ゲーム集のカードの**追加・並べ替え・削除**、各ゲームの名前・URL・版・更新履歴、**HALKA WORLD の更新履歴** | `game/index.html`、`game/<名前>/index.html`、`halkaworld/index.html` |
 | リンク | トップページの大きいリンク4枚と、**リンク集の追加・並べ替え・削除** | `index.html` |
-| トップページ | 最新動画のURL（サムネイルがその場で出ます）、「うれしいこと」の年 | `script.js`、`index.html` |
+| トップページ | ﾊﾙｶﾁｬﾝのGIFの差し替え、「うれしいこと」の年 | `assets/profile/`、`script.js`、`index.html` |
 | はるかくらぶ | 最新更新の**日付と内容**、Koofr の入口URL | `club/index.html` |
 | うたまぜ！ | 公開済みかどうか、最新の版、各URL。**リリース手順6項目の切り替え** | `utamaze/version.json`、`utamaze/index.html`、`index.html` |
 | ページの顔 | 全ページの**ページ名・検索結果の説明・SNSカードの文章**と、**カード画像の差し替え** | 各ページの `<head>`、`assets/ogp/` |

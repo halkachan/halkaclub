@@ -26,14 +26,12 @@ public partial class MainWindow : Window
     private const double DesktopPreviewWidth = 1280;
 
     private static readonly Brush ChangedBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xCB, 0x75));
-    private static readonly Brush QuietBrush = new SolidColorBrush(Color.FromRgb(0x58, 0x61, 0x70));
 
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "HalkaSiteEditor", "settings.json");
 
     private SiteSession? session;
-    private EditField? videoField;
     private PreviewServer? previewServer;
     private bool previewReady;
     private GitPublisher? publisher;
@@ -118,17 +116,8 @@ public partial class MainWindow : Window
         BindMeta();
         BindLinkGrid();
 
-        videoField = top.Fields.Single(field => field.Id == "top.latestVideo");
-        VideoLabel.Text = videoField.Label;
-        VideoBox.SetBinding(TextBox.TextProperty, new Binding(nameof(EditField.Value))
-        {
-            Source = videoField,
-            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
-        });
-
         foreach (var field in session.Fields) field.PropertyChanged += FieldChanged;
 
-        UpdateVideoPreview();
         RefreshChanges();
         RefreshPublishState();
         // ここから下は読み込み後の表示だけなので、順番に意味はありません。
@@ -1393,38 +1382,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // --- トップページ（最新動画） -------------------------------------------
-
-    private void VideoBoxChanged(object sender, TextChangedEventArgs e) => UpdateVideoPreview();
-
-    private void UpdateVideoPreview()
-    {
-        if (videoField == null) return;
-
-        VideoBox.BorderBrush = videoField.Changed ? ChangedBrush : QuietBrush;
-        VideoError.Text = videoField.Error ?? "";
-
-        var id = YouTubeUrl.ExtractId(videoField.Value);
-        VideoIdText.Text = id == null ? "" : $"動画ID：{id}";
-        VideoThumb.Source = null;
-        if (id == null) return;
-
-        try
-        {
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.UriSource = new Uri($"https://i.ytimg.com/vi/{id}/mqdefault.jpg");
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-            image.EndInit();
-            VideoThumb.Source = image;
-        }
-        catch (Exception)
-        {
-            // サムネイルは確認用なので、取得できなくても編集は続けられます。
-        }
-    }
-
     // --- ボタン -------------------------------------------------------------
 
     private void SyncEnglishClick(object sender, RoutedEventArgs e)
@@ -1512,7 +1469,6 @@ public partial class MainWindow : Window
         }
 
         RefreshChanges();
-        UpdateVideoPreview();
         RefreshPreview();
         RefreshPublishState();
         StatusText.Text = $"{changes.Count} 件を保存しました。右のプレビューで確かめてから「公開する」を押してください。";
@@ -1531,7 +1487,6 @@ public partial class MainWindow : Window
         BindGames();
         BindLinkGrid();
         RefreshChanges();
-        UpdateVideoPreview();
     }
 
     private void ReloadClick(object sender, RoutedEventArgs e)

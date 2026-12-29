@@ -9,8 +9,6 @@ public enum FieldKind
     HtmlText,
     /// <summary>style.css に書く色。</summary>
     CssColor,
-    /// <summary>YouTubeの動画URL。</summary>
-    YouTubeUrl,
     /// <summary>リンク先（http(s) か、サイト内の相対パス）。</summary>
     Url,
     /// <summary>true / false。画面ではチェックボックスになります。</summary>
@@ -92,9 +90,6 @@ public sealed class EditField : INotifyPropertyChanged
         FieldKind.CssColor => CssColor.IsValid(candidate)
             ? null
             : "色の書き方が違います（例：#ffdc18、rgba(232, 84, 84, 0.22)）。",
-        FieldKind.YouTubeUrl => YouTubeUrl.ExtractId(candidate) is null
-            ? "YouTubeのURLとして読み取れません（youtu.be / watch?v= / shorts のいずれか）。"
-            : null,
         FieldKind.Url => LinkUrl.Validate(candidate),
         FieldKind.Boolean => candidate is "true" or "false" ? null : "true か false を入れてください。",
         _ => HtmlText.Validate(candidate),

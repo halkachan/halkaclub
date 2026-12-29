@@ -1,18 +1,3 @@
-// 最新動画を変更するときは、この1行のURLだけ書き換えてください。
-const latestVideoUrl = "https://youtu.be/RFQw7HejNZ0";
-
-document.addEventListener("DOMContentLoaded", () => {
-  const videoId = extractYouTubeId(latestVideoUrl);
-  if (!videoId) return;
-
-  const link = document.getElementById("latest-video-link");
-  const thumb = document.getElementById("latest-video-thumb");
-  if (!link || !thumb) return;
-
-  link.href = `https://www.youtube.com/watch?v=${videoId}`;
-  setYouTubeThumbnail(thumb, videoId);
-});
-
 // works/works-data.js の全カテゴリーから、ランダムで1本を選んで表示します。
 const RANDOM_WORK_STORAGE_KEY = "halka-last-random-work-id";
 

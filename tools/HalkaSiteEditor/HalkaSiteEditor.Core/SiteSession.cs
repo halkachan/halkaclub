@@ -12,7 +12,7 @@ public sealed class SiteChangedOnDiskException : Exception
 
 /// <summary>
 /// サイト1つぶんの編集。読み込み → 入力 → 保存 を受け持ちます。
-/// フェーズ1で扱うのは、依頼ページ・最新動画・基本色の3つです。
+/// フェーズ1で扱うのは、依頼ページ・トップページ・基本色の3つです。
 /// </summary>
 public sealed class SiteSession
 {
@@ -23,7 +23,6 @@ public sealed class SiteSession
     private const string PlanName = @"(<span class=""plan-name"">)([^<]*)(</span>)";
     private const string OptionName = @"(<span class=""plan-option-name"">)([^<]*)(</span>)";
     private const string OptionPrice = @"(<span class=""plan-option-price"">)([^<]*)(</span>)";
-    private const string LatestVideo = @"(const latestVideoUrl = "")([^""]*)("";)";
     private const string NewsYear = @"(<p>)([^<]*)(</p>\r?\n[ \t]*<h1 id=""news-title"">)";
     // 大きいリンク（作品一覧・インスト置き場・依頼）と、一番下のはるかくらぶ。
     // リンク集（link-grid）の中身は LinkGrid が受け持つので、ここでは拾いません。
@@ -161,7 +160,7 @@ public sealed class SiteSession
         }
 
         var style = Open(SitePaths.StyleCss(root));
-        var script = Open(SitePaths.ScriptJs(root));
+        Open(SitePaths.ScriptJs(root));
         var ja = Open(SitePaths.CommissionJa(root));
         var en = Open(SitePaths.CommissionEn(root));
         var home = Open(SitePaths.IndexHtml(root));
@@ -172,7 +171,7 @@ public sealed class SiteSession
         var groups = new List<EditGroup>
         {
             BuildCommission(root, ja, en),
-            BuildTopPage(root, script, home),
+            BuildTopPage(root, home),
             BuildLinks(root, home),
             BuildColors(root, style),
         };
@@ -538,16 +537,8 @@ public sealed class SiteSession
             pairs, null, options);
     }
 
-    private static EditGroup BuildTopPage(string root, SiteFile script, SiteFile home)
+    private static EditGroup BuildTopPage(string root, SiteFile home)
     {
-        var video = new EditField(
-            script,
-            SitePaths.Relative(root, script.Path),
-            new ValueSlot(LatestVideo),
-            "top.latestVideo",
-            "最新動画のURL",
-            FieldKind.YouTubeUrl);
-
         var year = new EditField(
             home,
             SitePaths.Relative(root, home.Path),
@@ -558,8 +549,8 @@ public sealed class SiteSession
 
         return new EditGroup(
             "トップページ",
-            "サムネイル画像とリンク先は、最新動画のURLから自動で作られます。",
-            new[] { video, year }, null,
+            "トップページでつつけるﾊﾙｶﾁｬﾝの絵を差し替えられます。",
+            new[] { year }, null,
             new[] { new FieldRow("うれしいこと", new FieldCell("見出しに出す年", year, 160)) });
     }
 

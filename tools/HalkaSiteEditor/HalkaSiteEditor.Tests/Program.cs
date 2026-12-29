@@ -135,7 +135,7 @@ Check("最終更新日を日英そろえて読む",
     commission.Pairs[1].Label == "最終更新日" &&
     commission.Pairs[1].Ja.Value.Length > 0 && commission.Pairs[1].En.Value.Length > 0);
 Check("色を6つ読む", colors.Fields.Count == 6 && colors.Fields.All(field => CssColor.IsValid(field.Value)));
-Check("最新動画を読む", YouTubeUrl.ExtractId(top.Fields.Single(field => field.Id == "top.latestVideo").Value) != null);
+Check("使われていない最新動画の欄は出さない", top.Fields.All(field => field.Id != "top.latestVideo"));
 Check("読んだ直後は変更なし", !session.HasChanges && !session.HasError && session.Changes().Count == 0);
 
 // --- 入力の検証 -----------------------------------------------------------
@@ -145,11 +145,6 @@ yellow.Value = "まっきいろ";
 Check("おかしな色は誤りとして出る", yellow.HasError && session.HasError);
 yellow.Revert();
 Check("元に戻せる", !yellow.HasError && !session.HasChanges);
-
-var video = top.Fields.Single(field => field.Id == "top.latestVideo");
-video.Value = "https://example.com/abc";
-Check("YouTube以外のURLは誤り", video.HasError);
-video.Revert();
 
 // --- 保存 -----------------------------------------------------------------
 
@@ -216,7 +211,7 @@ Check("中途半端に書き込まれていない", File.ReadAllText(Path.Combin
 Check("誤りがあるまま保存しない", Throws(() =>
 {
     var broken = SiteSession.Load(sandbox);
-    broken.Groups.Single(group => group.Title == "トップページ").Fields.Single(field => field.Id == "top.latestVideo").Value = "だめなURL";
+    broken.Groups.Single(group => group.Title == "サイトの基本色").Fields[0].Value = "だめな色";
     broken.Save();
 }));
 

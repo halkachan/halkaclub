@@ -7,7 +7,7 @@
 - `index.html`：一般公開するリンク集
 - `club/index.html`：はるかくらぶの案内とKoofrへの入口
 - `style.css`：色、文字サイズ、余白、スマホ表示などのデザイン
-- `script.js`：最新動画のサムネイル・リンクを自動設定する仕組み
+- `script.js`：トップページのrandom pickとﾊﾙｶﾁｬﾝの動き
 - `works/index.html`：作品一覧ページ
 - `works/works-data.js`：作品のタイトル・YouTube URLを追加する場所
 - `works/works.css`：作品一覧ページ専用のデザイン
@@ -37,16 +37,6 @@ HTML内に `<!-- ～ -->` の形で、主な編集箇所へ日本語の目印を
 ```html
 <a href="https://変更後のURL">
 ```
-
-### 最新動画のURL
-
-`script.js` の先頭にある次の行のURLを、新しい動画のURLに書き換えます。
-
-```js
-const latestVideoUrl = "https://youtu.be/RFQw7HejNZ0";
-```
-
-`youtube.com/watch?v=...`、`youtu.be/...`、YouTube Shorts (`youtube.com/shorts/...`) のいずれの形式でも書き換えるだけで、サムネイル画像とクリック時のリンクが自動的に更新されます。
 
 ### 作品の追加
 

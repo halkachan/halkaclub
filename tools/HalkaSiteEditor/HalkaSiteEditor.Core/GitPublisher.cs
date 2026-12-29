@@ -75,7 +75,7 @@ public sealed class GitPublisher
             if (path.StartsWith("commission/")) Add("依頼ページ");
             else if (path == "works/works-data.js") Add("作品一覧");
             else if (path == "index.html") Add("トップページ");
-            else if (path == "script.js") Add("最新動画");
+            else if (path == "script.js") Add("トップページの動き");
             else if (path == "style.css") Add("配色");
             else if (path.StartsWith("club/")) Add("はるかくらぶ");
             else if (path.StartsWith("utamaze/")) Add("うたまぜ！");
