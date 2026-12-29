@@ -128,6 +128,11 @@ const worksData = [
         publishedAt: "2026-09-25",
         youtubeUrl: "https://youtu.be/dhHE1-KrwTY",
       },
+      {
+        title: "踊ｳﾀｯﾀ (Arrange cover)",
+        publishedAt: "2026-11-06",
+        youtubeUrl: "https://youtu.be/KyNbhnMOC_Q",
+      },
     ],
   },
   {
@@ -329,6 +334,11 @@ const worksData = [
         title: "ら / 鏡音リン",
         publishedAt: "2026-01-15",
         youtubeUrl: "https://youtu.be/Mdc_Hw7PrcE",
+      },
+      {
+        title: "り / 鏡音リンVS鏡音リン",
+        publishedAt: "2026-12-27",
+        youtubeUrl: "https://youtu.be/TSaosM5nq6w",
       },
     ],
   },
