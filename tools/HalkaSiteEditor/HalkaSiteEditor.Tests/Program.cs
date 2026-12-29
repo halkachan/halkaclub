@@ -587,7 +587,9 @@ Check("HTMLの印は画面に出さない",
 Check("読んだだけなら1文字も変わらない", news.Rebuild() == File.ReadAllText(Path.Combine(sandbox, "index.html")));
 Check("最初は変更なし", !news.HasChanges && !clubUpdate.Changed && !v8.HasChanges);
 
-Check("くらぶの更新内容を読める", clubUpdate.Text == "・ページ作成");
+// 更新内容はサイト側で書き換わるので、いまの中身から確かめます。
+var clubUpdateBefore = clubUpdate.Text;
+Check("くらぶの更新内容を読める", clubUpdateBefore.StartsWith("・"));
 
 // 追加・並べ替え・削除。
 var addedNews = news.AddNew();
@@ -601,7 +603,7 @@ Check("追加が変更一覧に出る",
 news.Move(addedNews, -1);
 Check("並べ替えられる", news.Items[newsCount - 1] == addedNews);
 
-clubUpdate.Text = "・ページ作成\n・ステムを追加";
+clubUpdate.Text = clubUpdateBefore + "\n・ためしの更新";
 Check("くらぶの更新内容を増やせる", clubUpdate.Changed &&
     v8.Changes().Any(row => row.Label.Contains("くらぶ")));
 
@@ -616,7 +618,7 @@ Check("書いたお知らせが読み直せる",
     newsAfter.Items[newsCount - 1].Description == "");
 Check("保存後も組み立て直しで1文字も変わらない",
     newsAfter.Rebuild() == File.ReadAllText(Path.Combine(sandbox, "index.html")));
-Check("くらぶの更新内容が読み直せる", newsSession.ClubUpdate!.Text == "・ページ作成\n・ステムを追加");
+Check("くらぶの更新内容が読み直せる", newsSession.ClubUpdate!.Text == clubUpdateBefore + "\n・ためしの更新");
 Check("説明が空なら、その行ごと出さない",
     !File.ReadAllText(Path.Combine(sandbox, "index.html")).Contains("<p class=\"news-desc\"></p>"));
 
@@ -1300,7 +1302,7 @@ Check("入口の注意は改行ごと読める",
     clubPage.Blocks.Any(block => block.Label.EndsWith("入口の注意") &&
         block.Text == "パスワードはYouTubeのメンバーシップ\n「はるかくらぶ」のコミュニティにあります"));
 Check("更新内容は、くらぶタブの受け持ちなので出てこない",
-    clubPage.Blocks.All(block => !block.Text.Contains("ページ作成")));
+    clubPage.Blocks.All(block => !block.Text.Contains(clubUpdateBefore.Split('\n')[0])));
 Check("くらぶは組み立て直しても1文字も変わらない",
     clubText.Rebuild(clubPage) == clubPage.CurrentText);
 Check("くらぶを読んだ直後は変更なし", !clubText.HasChanges && !v15.HasChanges);
@@ -1341,7 +1343,7 @@ Check("くらぶも保存後は組み立て直しで1文字も変わらない",
     afterV15.ClubText!.Rebuild(afterV15.ClubText.Pages.Single()) ==
         afterV15.ClubText.Pages.Single().CurrentText);
 Check("くらぶの更新内容は、別のところから直せたまま",
-    afterV15.ClubUpdate!.Text.Contains("ページ作成"));
+    afterV15.ClubUpdate!.Text.Contains(clubUpdateBefore));
 
 // ゲームのカード画像。
 Check("ゲームごとのカード画像がある",
