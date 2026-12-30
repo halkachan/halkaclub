@@ -316,16 +316,16 @@ var enPage = text.Pages.Single(page => page.Title == "依頼ページ（英語�
 
 Check("文章のかたまりを両ページから拾う",
     text.Pages.Count == 2 && jaPage.Blocks.Count > 30 && enPage.Blocks.Count > 30 &&
-    jaPage.Blocks.Any(block => block.Label.Contains("歌ってみたMIX")) &&
+    jaPage.Blocks.Any(block => block.Label.Contains("歌ってみたmix")) &&
     jaPage.Blocks.Any(block => block.Label.Contains("テンプレート本文")));
 Check("箇条書きは空行区切りで読める",
-    jaPage.Blocks.First(block => block.Label == "歌ってみたMIX：箇条書き")
+    jaPage.Blocks.First(block => block.Label == "歌ってみたmix：箇条書き")
         .Text.Contains("ピッチ補正\n\nリズム補正"));
 Check("見出しと項目の名前も直せる",
     jaPage.Blocks.Any(block => block.Label == "ページ上部：見出し" && block.Text == "依頼について") &&
-    jaPage.Blocks.Any(block => block.Label == "歌ってみたMIX：項目の名前" && block.Text == "歌ってみたMIX") &&
+    jaPage.Blocks.Any(block => block.Label == "歌ってみたmix：項目の名前" && block.Text == "歌ってみたmix") &&
     jaPage.Blocks.Any(block => block.Label == "依頼一覧：見出し" && block.Text == "依頼一覧") &&
-    jaPage.Blocks.Any(block => block.Label == "歌ってみたMIX：追加プラン" && block.Text == "追加プラン") &&
+    jaPage.Blocks.Any(block => block.Label == "歌ってみたmix：追加プラン" && block.Text == "追加プラン") &&
     enPage.Blocks.Any(block => block.Label.EndsWith("：項目の名前")));
 Check("<br /> は改行として読める",
     jaPage.Blocks.Any(block => block.Text.Contains("\n") && !block.Text.Contains("<br")));
@@ -349,7 +349,7 @@ Check("依頼ページ（日本語）は組み立て直しても1文字も変わ
 Check("依頼ページ（英語）は組み立て直しても1文字も変わらない", text.Rebuild(enPage) == enPage.CurrentText);
 Check("最初は変更なし", !text.HasChanges && !v5.HasChanges);
 
-var listBlock = jaPage.Blocks.First(block => block.Label == "歌ってみたMIX：箇条書き");
+var listBlock = jaPage.Blocks.First(block => block.Label == "歌ってみたmix：箇条書き");
 listBlock.Text = "ピッチ補正\n\nリズム補正\n\nあたらしい項目";
 Check("箇条書きの増減が変更一覧に出る",
     text.HasChanges && v5.Changes().Any(row => row.Label.Contains("依頼ページ（日本語）")));
@@ -375,7 +375,7 @@ Check("保存すると変更なしに戻る", !v5.HasChanges && !text.HasChanges
 var afterSave = SiteSession.Load(sandbox);
 var afterJa = afterSave.CommissionText.Pages.Single(page => page.Title == "依頼ページ（日本語）");
 Check("書いた箇条書きが読み直せる",
-    afterJa.Blocks.First(block => block.Label == "歌ってみたMIX：箇条書き").Text.EndsWith("あたらしい項目"));
+    afterJa.Blocks.First(block => block.Label == "歌ってみたmix：箇条書き").Text.EndsWith("あたらしい項目"));
 Check("書いた段落が読み直せる",
     afterJa.Blocks.First(block => block.Label == "納期について：説明").Text == "ためしの説明。\n2行目。");
 Check("保存後も組み立て直しで1文字も変わらない",
