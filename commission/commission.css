@@ -322,6 +322,13 @@
   white-space: nowrap;
 }
 
+/* 依頼一覧ぜんたいへの注意書き */
+.plan-list + .caution-list {
+  margin-top: 18px;
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* 「※」付きの注意書き */
 .caution-list {
   display: grid;
