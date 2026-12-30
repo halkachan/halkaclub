@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace HalkaSiteEditor.Core;
 
 /// <summary>プレビューに出すページ1つ。</summary>
@@ -48,7 +50,7 @@ public static class SitePages
         foreach (var page in SitePaths.AllPages(root))
         {
             // よそへ飛ばすだけのページと、Unity などが書き出したプレイヤーは、サイトのページとして数えません。
-            if (IsRedirect(page) || IsPlayer(page)) continue;
+            if (IsRedirect(page) || IsPlayer(page) || IsPartOfAnother(root, page)) continue;
             yield return UrlOf(root, page);
         }
     }
@@ -64,6 +66,23 @@ public static class SitePages
     {
         var folder = Path.GetDirectoryName(page);
         return folder != null && Directory.Exists(Path.Combine(folder, "Build"));
+    }
+
+    private static readonly Regex Canonical =
+        new(@"<link rel=""canonical"" href=""https?://[^/""]+([^""]*)""", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// 本体は別のページだと canonical で名乗っているもの（ゲームの画面そのものなど）は、
+    /// そちらのページで数えます。
+    /// </summary>
+    private static bool IsPartOfAnother(string root, string page)
+    {
+        try
+        {
+            var match = Canonical.Match(File.ReadAllText(page));
+            return match.Success && match.Groups[1].Value != UrlOf(root, page);
+        }
+        catch (Exception) { return false; }
     }
 
     /// <summary>ファイルの場所を、サイトの中のURLへ。</summary>

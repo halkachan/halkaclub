@@ -653,27 +653,32 @@ var games = v9.Games ?? throw new Exception("ゲーム集が読めません");
 var rinchan = games.Pages.Single(page => page.Slug == "gyugyu-rinchan");
 var kagamine = games.Pages.Single(page => page.Slug == "kagamine-challenge");
 
-Check("転送だけのページは読まない", games.Pages.Count == 2);
+Check("転送だけのページは読まない", games.Pages.All(page => page.Slug != "mine-dungeon"));
+
+// ゲームも版も増えていくので、いまの中身を元に確かめます。
+var cardCount = games.Collection.Cards.Count;
+var rinchanCard = games.Collection.Cards.Single(item => item.Slug == "gyugyu-rinchan");
+var versionWas = rinchan.Version!.Value;
+var changelogCount = rinchan.Changelog.Count;
+
 Check("一覧のカードを読める",
-    games.Collection.Cards.Count == 2 &&
+    cardCount >= 2 &&
     games.Collection.Cards[0].Title == "かがみねちゃれんじ" &&
-    games.Collection.Cards[1].Slug == "gyugyu-rinchan" &&
-    games.Collection.Cards[1].TagLines().Contains("ver 1.2") &&
-    games.Collection.Cards[1].DescriptionLines().Count == 3);
+    rinchanCard.TagLines().Contains(versionWas) &&
+    rinchanCard.DescriptionLines().Count > 0);
 Check("ひとことを読める", games.Lead.Value == "なんか、変なゲーム");
 Check("ゲームのページを読める",
     rinchan.Title.Value == "ぎゅうぎゅうりんちゃん" &&
     rinchan.GameUrl.Value == "https://halkachan.github.io/gyugyu-rinchan/" &&
-    rinchan.Version!.Value == "ver 1.2" &&
-    rinchan.Description!.Lines().Count == 3);
+    versionWas.StartsWith("ver ") &&
+    rinchan.Description!.Lines().Count > 0);
 Check("更新履歴を読める",
-    rinchan.HasChangelog && rinchan.Changelog.Count == 3 &&
-    rinchan.Changelog[0].Version == "ver 1.2" &&
-    rinchan.Changelog[0].Date == "2026-09-10" &&
-    rinchan.Changelog[0].Display == "2026.9.10" &&
-    rinchan.Changelog[0].ItemLines().Count == 5 &&
-    rinchan.Changelog[0].ItemLines()[0].StartsWith("**記録を X に") &&
-    rinchan.Changelog[1].Note.StartsWith("ランキングはこの版からの"));
+    rinchan.HasChangelog && changelogCount >= 3 &&
+    rinchan.Changelog[0].Version == versionWas &&
+    rinchan.Changelog.Single(item => item.Version == "ver 1.2") is { Date: "2026-09-10", Display: "2026.9.10" } old &&
+    old.ItemLines().Count == 5 &&
+    old.ItemLines()[0].StartsWith("**記録を X に") &&
+    rinchan.Changelog.Any(item => item.Note.StartsWith("ランキングはこの版からの")));
 Check("更新履歴が無いゲームもある", !kagamine.HasChangelog && kagamine.Version == null);
 Check("ゲーム集は読んだだけなら1文字も変わらない",
     games.Collection.Rebuild() == File.ReadAllText(gameIndexPath));
@@ -684,23 +689,24 @@ Check("版はそろっている", !rinchan.CanAlignVersion && rinchan.VersionSum
 
 // 新しい版を出す。
 var entry = rinchan.AddNewEntry();
-Check("前の版から1つ進める", entry.Version == "ver 1.3" && rinchan.Changelog[0] == entry);
+var versionNext = entry.Version;
+Check("前の版から1つ進める", versionNext != versionWas && versionNext.StartsWith("ver ") && rinchan.Changelog[0] == entry);
 Check("中身が空なら誤りとして出る", entry.HasError && games.HasError);
 entry.Items = "**りんちゃんが増えました。**たくさん出ます\nおとの大きさを直しました";
 entry.Note = "この版から記録が別になります。";
 Check("入れれば誤りが消える", !entry.HasError && !games.HasError && games.HasChanges);
 Check("版が食い違ったことに気づく",
-    rinchan.CanAlignVersion && rinchan.VersionSummary.Contains("ver 1.3") &&
-    rinchan.VersionSummary.Contains("ver 1.2"));
+    rinchan.CanAlignVersion && rinchan.VersionSummary.Contains(versionNext) &&
+    rinchan.VersionSummary.Contains(versionWas));
 
 rinchan.AlignVersion();
 Check("ページと一覧の札をそろえる",
-    rinchan.Version!.Value == "ver 1.3" &&
-    rinchan.Card!.TagLines().Contains("ver 1.3") &&
-    !rinchan.Card.TagLines().Contains("ver 1.2") &&
+    rinchan.Version!.Value == versionNext &&
+    rinchan.Card!.TagLines().Contains(versionNext) &&
+    !rinchan.Card.TagLines().Contains(versionWas) &&
     !rinchan.CanAlignVersion);
 Check("ゲームの変更が一覧に出る",
-    v9.Changes().Any(row => row.Label.Contains("更新履歴を追加") && row.After == "ver 1.3") &&
+    v9.Changes().Any(row => row.Label.Contains("更新履歴を追加") && row.After == versionNext) &&
     v9.Changes().Any(row => row.Label.Contains("ゲーム集")));
 
 // カードの追加と並べ替え。
@@ -711,7 +717,7 @@ card.Description = "1行目\n2行目";
 card.Tags = "スマホ対応";
 card.Href = "tameshi/";
 games.Collection.Move(card, -1);
-Check("カードを足して並べ替えられる", games.Collection.Cards[1] == card && !games.HasError);
+Check("カードを足して並べ替えられる", games.Collection.Cards[cardCount - 1] == card && !games.HasError);
 
 v9.Save();
 
@@ -719,15 +725,15 @@ var after = SiteSession.Load(sandbox);
 var gamesAfter = after.Games!;
 var rinchanAfter = gamesAfter.Pages.Single(page => page.Slug == "gyugyu-rinchan");
 Check("書いた更新履歴が読み直せる",
-    rinchanAfter.Changelog.Count == 4 &&
-    rinchanAfter.Changelog[0].Version == "ver 1.3" &&
+    rinchanAfter.Changelog.Count == changelogCount + 1 &&
+    rinchanAfter.Changelog[0].Version == versionNext &&
     rinchanAfter.Changelog[0].ItemLines().Count == 2 &&
     rinchanAfter.Changelog[0].Note == "この版から記録が別になります。" &&
-    rinchanAfter.Version!.Value == "ver 1.3");
+    rinchanAfter.Version!.Value == versionNext);
 Check("書いたカードが読み直せる",
-    gamesAfter.Collection.Cards.Count == 3 &&
-    gamesAfter.Collection.Cards[1].Title == "ためしのゲーム" &&
-    gamesAfter.Collection.Cards[1].DescriptionLines().Count == 2 &&
+    gamesAfter.Collection.Cards.Count == cardCount + 1 &&
+    gamesAfter.Collection.Cards[cardCount - 1].Title == "ためしのゲーム" &&
+    gamesAfter.Collection.Cards[cardCount - 1].DescriptionLines().Count == 2 &&
     gamesAfter.Lead.Value == "なんか、変なゲームたち");
 
 var gameIndexText = File.ReadAllText(gameIndexPath);
@@ -763,8 +769,8 @@ Check("消すのも変更一覧に出る",
     shrinkGames.Changes().Any(row => row.Label.Contains("更新履歴を削除")));
 shrinkGames.Revert();
 Check("ゲームも元に戻せる", !shrinkGames.HasChanges &&
-    shrinkGames.Games!.Collection.Cards.Count == 3 &&
-    shrinkGames.Games.Pages.Single(page => page.Slug == "gyugyu-rinchan").Changelog.Count == 4);
+    shrinkGames.Games!.Collection.Cards.Count == cardCount + 1 &&
+    shrinkGames.Games.Pages.Single(page => page.Slug == "gyugyu-rinchan").Changelog.Count == changelogCount + 1);
 
 // --- v1.0：ページの顔・画像の差し替え・sitemap -----------------------------
 
@@ -779,7 +785,7 @@ var metaHome = meta.Pages.Single(page => page.Url == "/");
 var metaClub = meta.Pages.Single(page => page.Url == "/club/");
 
 Check("OGPのあるページだけ並べる",
-    meta.Pages.Count == 13 &&
+    meta.Pages.Count >= 13 &&
     meta.Pages.Any(page => page.Url == "/game/gyugyu-rinchan/") &&
     meta.Pages.Any(page => page.Url == "/utamaze/legal/") &&
     meta.Pages.All(page => page.Url != "/game/mine-dungeon/"));
@@ -1602,6 +1608,7 @@ Check("自分で書いた日付は、同時に中身を直しても勝つ",
 // --- v1.9：新しいページを自分で見つける -------------------------------------
 
 // あとからページが増えても、ツールに書き足さずに出てくること。
+var pageCount = SitePages.ForSite(sandbox).Count;
 var newPage = Path.Combine(sandbox, "blog", "index.html");
 Directory.CreateDirectory(Path.GetDirectoryName(newPage)!);
 File.WriteAllText(newPage,
@@ -1639,6 +1646,14 @@ File.WriteAllText(player, "<!doctype html><html><head><title>HALKA WORLD</title>
 Check("書き出されたプレイヤーは数えない",
     SitePages.ForSite(sandbox).All(page => page.Url != "/halkaworld/webgl/"));
 
+// 本体は別のページだと名乗っているもの（ゲームの画面など）も数えない。
+var playScreen = Path.Combine(sandbox, "game", "tameshi", "play", "index.html");
+Directory.CreateDirectory(Path.GetDirectoryName(playScreen)!);
+File.WriteAllText(playScreen,
+    "<!doctype html><html><head><link rel=\"canonical\" href=\"https://halkaclub.com/game/tameshi/\" /></head><body></body></html>");
+Check("別のページの一部は数えない",
+    SitePages.ForSite(sandbox).All(page => page.Url != "/game/tameshi/play/"));
+
 // 転送するだけのページも数えない。
 var moved = Path.Combine(sandbox, "mukashi", "index.html");
 Directory.CreateDirectory(Path.GetDirectoryName(moved)!);
@@ -1651,7 +1666,7 @@ Check("転送するだけのページも数えない",
 Directory.Delete(Path.Combine(sandbox, "blog"), recursive: true);
 Directory.Delete(Path.Combine(sandbox, "mukashi"), recursive: true);
 Directory.Delete(Path.Combine(sandbox, "halkaworld", "webgl"), recursive: true);
-Check("片づけたら元どおり", SitePages.ForSite(sandbox).Count == 13);
+Check("片づけたら元どおり", SitePages.ForSite(sandbox).Count == pageCount);
 
 // --- プレビュー用サーバー -------------------------------------------------
 
@@ -1668,10 +1683,11 @@ Check("フォルダーの外へは出られない",
     PreviewServer.ResolveFile(sandbox, "/commission/../../..") == null);
 
 Check("出せるページだけ並べる",
-    SitePages.ForSite(sandbox).Select(page => page.Url).SequenceEqual(
+    SitePages.ForSite(sandbox).Select(page => page.Url).Take(11).SequenceEqual(
         new[] { "/", "/commission/", "/commission/en/", "/works/", "/club/", "/utamaze/",
-                "/utamaze/legal/", "/utamaze/eula/", "/utamaze/privacy/", "/game/", "/halkaworld/",
-                "/game/gyugyu-rinchan/", "/game/kagamine-challenge/" }));
+                "/utamaze/legal/", "/utamaze/eula/", "/utamaze/privacy/", "/game/", "/halkaworld/" }) &&
+    new[] { "/game/gyugyu-rinchan/", "/game/kagamine-challenge/" }
+        .All(url => SitePages.ForSite(sandbox).Any(page => page.Url == url)));
 Check("転送だけのページは並べない",
     SitePages.ForSite(sandbox).All(page => page.Url != "/game/mine-dungeon/"));
 Check("タブに合うページを選ぶ",
