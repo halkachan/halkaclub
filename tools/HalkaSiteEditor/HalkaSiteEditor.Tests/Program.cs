@@ -354,7 +354,7 @@ listBlock.Text = "ピッチ補正\n\nリズム補正\n\nあたらしい項目";
 Check("箇条書きの増減が変更一覧に出る",
     text.HasChanges && v5.Changes().Any(row => row.Label.Contains("依頼ページ（日本語）")));
 
-var paragraph = jaPage.Blocks.First(block => block.Label == "リテイクについて：説明");
+var paragraph = jaPage.Blocks.First(block => block.Label == "納期について：説明");
 var paragraphWas = paragraph.Text;
 paragraph.Text = "ためしの説明。\n2行目。";
 
@@ -377,7 +377,7 @@ var afterJa = afterSave.CommissionText.Pages.Single(page => page.Title == "依�
 Check("書いた箇条書きが読み直せる",
     afterJa.Blocks.First(block => block.Label == "歌ってみたMIX：箇条書き").Text.EndsWith("あたらしい項目"));
 Check("書いた段落が読み直せる",
-    afterJa.Blocks.First(block => block.Label == "リテイクについて：説明").Text == "ためしの説明。\n2行目。");
+    afterJa.Blocks.First(block => block.Label == "納期について：説明").Text == "ためしの説明。\n2行目。");
 Check("保存後も組み立て直しで1文字も変わらない",
     afterSave.CommissionText.Rebuild(afterJa) == afterJa.CurrentText);
 Check("料金と文章を同じファイルで同時に直せる",
@@ -385,12 +385,12 @@ Check("料金と文章を同じファイルで同時に直せる",
     File.ReadAllText(Path.Combine(sandbox, "commission", "index.html")).Contains("plan-amount"));
 
 // 2回続けて保存しても、位置を見失わないこと。
-var again = afterJa.Blocks.First(block => block.Label == "リテイクについて：説明");
+var again = afterJa.Blocks.First(block => block.Label == "納期について：説明");
 again.Text = "もう一度ためす。";
 afterSave.Save();
 Check("続けて保存しても見失わない",
     SiteSession.Load(sandbox).CommissionText.Pages[0].Blocks
-        .First(block => block.Label == "リテイクについて：説明").Text == "もう一度ためす。");
+        .First(block => block.Label == "納期について：説明").Text == "もう一度ためす。");
 
 // --- v0.6：うたまぜ！のリリース切り替え -----------------------------------
 
